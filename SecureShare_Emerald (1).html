@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SecureShare · Secure Document Sharing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--navy:#172B26;--navy2:#101820;--acc:#047857;--acc2:#064E3B;--cy:#10B981;--ok:#16A34A;--ink:#172033;--mute:#64748B;--line:#E2E8F0;--soft:#F4F7F6;--surf:#fff;--code:#F4F7F6;--okbg:#E9F8EF;--bad:#DC2626;--badbg:#FEF0F0;--warn:#B45309;--warnbg:#FEF6DD;--sw:260px;--sh:0 1px 2px rgba(20,33,61,.05),0 12px 32px -8px rgba(20,33,61,.10)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.65 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0 0 .35em;color:var(--navy);line-height:1.25;font-weight:650;letter-spacing:-.02em}
+h1{font-size:clamp(1.6rem,3vw,2.05rem);font-weight:700;letter-spacing:-.03em}
+h2{font-size:1.15rem}h3{font-size:1rem}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:.9rem}
+.wrap{margin:0 0 0 var(--sw);padding:0 48px 72px}
+.pane,header{max-width:1000px}
+header{padding:44px 0 26px}
+header p{color:var(--mute);max-width:64ch;font-size:1rem}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600;color:var(--acc2);background:#D1FAE5;border-radius:99px;padding:4px 12px;margin-bottom:14px}
+nav{position:fixed;inset:0 auto 0 0;width:var(--sw);display:flex;flex-direction:column;gap:3px;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 20px;background:linear-gradient(180deg,var(--navy),var(--navy2));z-index:30;overflow-y:auto}
+nav .brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:650;font-size:1.05rem;padding:0 8px 26px;letter-spacing:-.01em}
+nav .brand small{display:block;font-weight:400;font-size:.74rem;color:#8FB5A6;letter-spacing:0}
+nav .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--cy));box-shadow:0 6px 16px rgba(16,185,129,.45)}
+nav button{position:relative;display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;background:none;color:#B7CEC5;font:500 .93rem Inter,system-ui,sans-serif;padding:11px 14px;border-radius:10px;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav button[aria-selected=true]{background:rgba(16,185,129,.30);color:#fff;font-weight:600}
+nav button[aria-selected=true]::after{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--cy)}
+nav .glass{margin-top:auto;padding:14px 15px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#CBD5E8;font-size:.8rem;line-height:1.5}
+nav .glass b{display:flex;align-items:center;gap:8px;color:#fff;font-size:.85rem;margin-bottom:3px}
+nav .glass i{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(16,185,129,.35);outline-offset:2px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.grid>.card{margin-bottom:0}.grid{margin-bottom:20px}
+label{display:block;font-weight:600;font-size:.85rem;color:var(--navy);margin:16px 0 6px}
+textarea,select,input[type=file]{width:100%;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:.78rem/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+textarea{min-height:104px;resize:vertical;word-break:break-all}
+textarea:focus,select:focus{background:#fff;border-color:var(--acc)}
+select{font:500 .92rem Inter,system-ui,sans-serif}
+input[type=file]{font:500 .88rem Inter,system-ui,sans-serif;color:var(--mute);padding:8px}
+input[type=file]::file-selector-button{margin-right:12px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:7px 14px;font:600 .85rem Inter,system-ui,sans-serif;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:10px 20px;margin:14px 10px 0 0;font:600 .92rem Inter,system-ui,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,#047857,var(--acc));box-shadow:0 1px 2px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn:hover:not(:disabled){background:linear-gradient(180deg,var(--acc),var(--acc2))}
+.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,33,61,.06)}
+.btn.alt:hover:not(:disabled){border-color:var(--acc);color:var(--acc);background:#fff}
+.btn.sm{padding:7px 13px;font-size:.82rem;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{position:relative;margin-top:18px;padding:14px 16px 14px 50px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--navy);font-weight:600}
+.status::before{content:"";position:absolute;left:16px;top:15px;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4M12 8h.01'/></svg>")}
+.status small{display:block;margin-top:2px;font-weight:400;color:var(--ink)}
+.status.ok{background:var(--okbg);border-color:#BDE6CD;color:#15803D}
+.status.ok::before{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m9 12 2 2 4-4'/></svg>")}
+.status.bad{background:var(--badbg);border-color:#F7C6C6;color:#B91C1C}
+.status.bad::before{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='m15 9-6 6M9 9l6 6'/></svg>")}
+.status.warn{background:var(--warnbg);border-color:#F4DC96;color:#92400E}
+.status.warn::before{--ic:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z'/><path d='M12 9v4M12 17h.01'/></svg>")}
+pre{margin:14px 0 0;padding:16px;background:var(--navy2);color:#D1FAE5;border-radius:12px;font:.77rem/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow:auto;max-height:300px}
+code{font:.85em ui-monospace,Menlo,Consolas,monospace;background:#D1FAE5;color:var(--acc2);padding:2px 6px;border-radius:5px}
+.fp{font:.78rem ui-monospace,Menlo,monospace;color:var(--mute);margin-top:8px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{background:var(--soft);color:var(--mute);font-size:.78rem;font-weight:600;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:var(--soft)}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 26px;counter-reset:s}
+.flow div{counter-increment:s;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:.86rem;color:var(--mute)}
+.flow div::before{content:counter(s);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:.76rem;font-weight:700;margin-bottom:10px}
+.flow b{display:block;color:var(--navy);font-size:.92rem;margin-bottom:2px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-bottom:20px}
+.metric{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--sh)}
+.mi{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#D1FAE5;color:var(--acc);margin-bottom:18px}
+.metric:nth-child(4) .mi{background:#D1FAE5;color:#0891B2}
+.mv{font-size:1.65rem;font-weight:700;color:var(--navy);letter-spacing:-.03em;line-height:1.2}
+.ml{color:var(--mute);font-size:.86rem;margin-top:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.row:last-child{border:0;padding-bottom:0}
+.pill{background:var(--okbg);color:#15803D;padding:3px 11px;border-radius:99px;font-weight:600;font-size:.8rem;white-space:nowrap}
+.row .btn{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.btn,nav button{transition:background .15s,border-color .15s,color .15s}.btn:hover:not(:disabled){transform:translateY(-1px)}}
+@media (max-width:860px){.wrap{margin:0;padding:0 16px 56px}nav{position:sticky;inset:auto;top:0;width:auto;flex-direction:row;gap:2px;margin:0 -16px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;overflow-x:auto}nav .brand,nav .glass{display:none}nav button{width:auto;white-space:nowrap;padding:9px 13px}nav button[aria-selected=true]::after{left:12px;right:12px;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0}header{padding:28px 0 16px}.card{padding:20px}}
+
+/* ---------- Dashboard refresh ---------- */
+:root{--soft:#F4F7F6;--sw:264px;--sh:0 1px 2px rgba(15,29,58,.04),0 10px 28px -14px rgba(15,29,58,.18)}
+.pane,header{max-width:1160px;margin-inline:auto}
+header{padding:32px 0 20px}.badge{margin-bottom:10px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;padding:30px 32px;margin-bottom:20px;border-radius:20px;color:#CFE5DC;background:radial-gradient(circle at 88% 10%,rgba(16,185,129,.35),transparent 45%),linear-gradient(120deg,#101820,#064E3B);box-shadow:0 18px 40px -20px rgba(13,23,48,.65)}
+.hero h2{color:#fff;font-size:1.55rem}.hero p{max-width:50ch}
+.hero .btn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.32)}
+.hero .btn.alt:hover:not(:disabled){background:rgba(255,255,255,.1);color:#fff;border-color:#fff}
+.ring{--p:0;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#34D399 calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+.ring div{width:104px;height:104px;border-radius:50%;background:#0B2B25;display:grid;place-content:center;text-align:center;font-size:.76rem}
+.ring b{display:block;font-size:1.65rem;color:#fff;line-height:1.2}
+.metrics{grid-template-columns:repeat(4,1fr);gap:16px}
+.metric{display:flex;gap:14px;align-items:center;padding:18px}
+.metric .mi{margin:0;flex:none;width:46px;height:46px}
+.metric:nth-child(2) .mi{background:#D1FAE5;color:#6D28D9}.metric:nth-child(3) .mi{background:#FEF0F0;color:#DC2626}.metric:nth-child(4) .mi{background:#E9F8EF;color:#15803D}
+.mv{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.dash2{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;margin-bottom:20px}.dash2>.card{margin:0}
+.step{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0;padding-bottom:0}
+.step .n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);font-weight:700;font-size:.82rem;color:var(--mute)}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.step div{flex:1;min-width:0}.step b{display:block;color:var(--navy);line-height:1.35}.step small{color:var(--mute)}
+.step .btn{margin:0}
+.feed{list-style:none;margin:12px 0 0;padding:0;font-size:.88rem}
+.feed li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.feed li:last-child{border:0}
+.feed time{color:var(--mute);white-space:nowrap}
+@media(max-width:1180px){.metrics{grid-template-columns:repeat(2,1fr)}.dash2{grid-template-columns:1fr}}
+@media(max-width:560px){.metrics{grid-template-columns:1fr}.hero{padding:22px}.step{flex-wrap:wrap}}
+/* ---------- Presentation polish ---------- */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:20px;padding:22px 12px}
+.node{position:relative;text-align:center;font-size:.8rem;color:var(--mute);padding:0 6px}
+.node span{position:relative;z-index:1;display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:15px;background:#D1FAE5;color:var(--acc);transition:.3s}
+.node b{display:block;color:var(--navy);font-size:.88rem}
+.node:not(:last-child)::after{content:"";position:absolute;top:23px;left:calc(50% + 32px);width:calc(100% - 64px);height:3px;border-radius:3px;background:var(--line);transition:background .3s}
+.node.on span{background:linear-gradient(135deg,var(--acc),var(--cy));color:#fff;box-shadow:0 0 0 6px rgba(16,185,129,.16)}
+.node.on::after{background:var(--cy)}
+#demoMsg{display:block;margin-top:12px;min-height:1.6em;color:#6EE7B7;font-weight:600}
+.pane:not(#dash)>.card:first-child{border-top:4px solid var(--acc)}
+tbody tr:nth-child(even) td{background:#FAFBFE}
+.pass,.fail{display:inline-block}td.pass,td.fail{display:table-cell}
+@media(max-width:640px){.pipe{grid-template-columns:1fr;gap:14px;padding:18px}.node{display:flex;align-items:center;gap:12px;text-align:left}.node span{margin:0;flex:none}.node::after{display:none}}
+
+/* ---------- Midnight Emerald ---------- */
+:root{--ink:#172B26;--mute:#52685F;--line:#DCE7E2}
+body,nav button,.btn,select,input[type=file],input[type=file]::file-selector-button{font-family:"Plus Jakarta Sans",Inter,"Segoe UI",system-ui,sans-serif}
+nav{background:linear-gradient(185deg,#101820 45%,#064E3B)}
+nav .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#34D399,#064E3B);box-shadow:0 0 0 1px rgba(209,250,229,.35),0 8px 22px rgba(16,185,129,.35)}
+nav button[aria-selected=true]{background:linear-gradient(90deg,rgba(16,185,129,.30),rgba(16,185,129,.08));box-shadow:inset 0 0 0 1px rgba(110,231,183,.25)}
+nav button:focus-visible,.hero .btn:focus-visible{outline-color:#6EE7B7}
+header h1{font-size:1.4rem}
+.card,.metric{border-radius:18px}
+.btn{background:linear-gradient(135deg,#047857,#064E3B);min-height:40px}
+.btn:hover:not(:disabled){background:linear-gradient(135deg,#065F46,#064E3B);box-shadow:0 8px 20px -6px rgba(4,120,87,.6)}
+.hero{padding:44px 40px;border:1px solid rgba(110,231,183,.2);background:radial-gradient(circle at 85% 0,rgba(16,185,129,.35),transparent 50%),linear-gradient(125deg,#101820,#064E3B)}
+.hero>div:first-child{flex:1 1 340px}
+.hero h2{font-size:clamp(1.75rem,3.6vw,2.7rem);line-height:1.15;max-width:17ch;margin-bottom:14px}
+.hero .btn{background:#10B981;color:#06251C}.hero .btn:hover:not(:disabled){background:#34D399}
+.art{display:flex;align-items:center;gap:20px;padding:20px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+.art svg{width:108px;height:auto;filter:drop-shadow(0 10px 20px rgba(16,185,129,.45))}
+input[type=file]{min-height:128px;padding:42px 18px;border:2px dashed #6BBFA0;border-radius:16px;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff,#ECFDF5);transition:border-color .2s,box-shadow .2s}
+input[type=file]:hover,input[type=file].drag{border-color:#047857;box-shadow:0 0 0 5px rgba(16,185,129,.16)}
+textarea:focus,select:focus{border-color:#047857}
+.pane:not(#dash)>.card:first-child{border-top-color:#10B981}
+.pane:not(#dash)>.card>h2:first-child{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+tbody tr:nth-child(even) td{background:#F8FBFA}
+.flow div{border-top:3px solid #10B981}
+@media(prefers-reduced-motion:no-preference){.metric,.flow div{transition:transform .2s,box-shadow .2s}.metric:hover,.flow div:hover{transform:translateY(-3px);box-shadow:0 16px 30px -16px rgba(6,78,59,.4)}}
+@media(max-width:860px){header h1{font-size:1.2rem}.hero{padding:28px 22px}.art{width:100%;justify-content:center}}
+@media(max-width:400px){.art svg{width:70px}.art{gap:12px;padding:14px}}
+
+/* ---------- Style layer ---------- */
+body{background:radial-gradient(900px 480px at 100% 0,rgba(16,185,129,.14),transparent 70%),#F4F7F6;background-attachment:fixed}
+nav button{border-radius:14px;padding:13px 14px;gap:12px}
+nav button svg{box-sizing:content-box;padding:6px;margin:-6px 0;border-radius:9px;background:rgba(255,255,255,.07)}
+nav button[aria-selected=true] svg{background:#10B981;color:#06251C}
+.badge{background:#fff;border:1px solid #BFE8D6;box-shadow:0 4px 14px -8px rgba(6,78,59,.35)}
+.card,.metric{border-color:rgba(6,78,59,.10);box-shadow:0 1px 2px rgba(16,24,32,.04),0 20px 40px -26px rgba(6,78,59,.35)}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:26px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(209,250,229,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(209,250,229,.09) 1px,transparent 1px);background-size:34px 34px;-webkit-mask:linear-gradient(110deg,transparent 20%,#000);mask:linear-gradient(110deg,transparent 20%,#000)}
+.hero .btn{border-radius:99px;padding:12px 24px}
+.art{border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 48px -24px rgba(0,0,0,.6)}
+.metric{position:relative;overflow:hidden}
+.metric::after{content:"";position:absolute;right:-34px;top:-34px;width:96px;height:96px;border-radius:50%;background:radial-gradient(rgba(16,185,129,.18),transparent 70%)}
+.metric .mi{border-radius:15px;box-shadow:inset 0 0 0 1px rgba(6,78,59,.10)}
+.mv{font-size:1.55rem;font-weight:700}
+.step{margin:0 -12px;padding-inline:12px;border-radius:12px}.step:hover{background:#F2FBF7}
+.step.done{background:linear-gradient(90deg,#ECFDF5,transparent)}
+.pill{background:#D1FAE5;color:#064E3B;border:1px solid #A7E8CB}
+.btn{border-radius:12px}.btn.sm{border-radius:10px}
+.status{border-radius:16px}
+textarea,select{border-radius:14px}
+pre{border:1px solid rgba(110,231,183,.2);background:linear-gradient(160deg,#101820,#0B2B25);border-radius:16px}
+.tablewrap{border-radius:16px}
+th{background:#101820;color:#D1FAE5;padding-block:14px}
+tbody tr:hover td{background:#ECFDF5}
+td.pass,td.fail{font-size:.8rem;letter-spacing:.02em}td.pass{color:#047857}
+::selection{background:#A7F3D0;color:#06251C}
+pre,.tablewrap,nav{scrollbar-width:thin;scrollbar-color:#6BBFA0 transparent}
+@media(prefers-reduced-motion:no-preference){
+.pane:not([hidden]){animation:enter .35s ease-out}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+.btn{transition:transform .2s,box-shadow .2s,background-color .2s}}
+@media(max-width:860px){nav button svg{padding:4px;margin:-4px 0}}
+
+/* ---------- Dark mode ---------- */
+header{position:relative}
+.mode{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:9px 16px;border-radius:99px;border:1px solid #6BBFA0;background:transparent;color:var(--ink);font:600 .85rem "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.mode:hover{background:rgba(16,185,129,.14)}
+.mode:focus-visible{outline:3px solid #10B981;outline-offset:2px}
+html.dark{color-scheme:dark;--ink:#DCEFE7;--navy:#F0FDF7;--mute:#9DBBB0;--line:#24443A;--soft:#0F211E;--surf:#14262A}
+html.dark body{background:radial-gradient(900px 480px at 100% 0,rgba(16,185,129,.18),transparent 70%),#0B1418}
+html.dark :is(.card,.metric){border-color:#24443A}
+html.dark :is(.badge,.btn.alt,input[type=file]::file-selector-button){background:#14262A;color:#D1FAE5;border-color:#2F5C4D}
+html.dark .hero .btn.alt{background:transparent}
+html.dark .hero .btn:not(.alt){color:#06251C}
+html.dark input[type=file]{background:#0F211E}
+html.dark :is(textarea,select):focus{background:#0F211E}
+html.dark .step:hover,html.dark .step.done{background:rgba(16,185,129,.10)}
+html.dark tbody tr td{background:#14262A}
+html.dark tbody tr:hover td{background:#1B3A33}
+html.dark td.pass{color:#34D399}html.dark td.fail{color:#F87171}
+html.dark .flow div::before{background:#047857;color:#fff}
+html.dark code{background:#0B3B2E;color:#A7F3D0}
+html.dark .status.ok{background:#0B3B2E;border-color:#17664C;color:#6EE7B7}
+html.dark .status.bad{background:#3B1519;border-color:#7F2D35;color:#FCA5A5}
+html.dark .status.warn{background:#362A0D;border-color:#765B17;color:#FCD34D}
+
+/* ---------- Dark glass ---------- */
+html.dark{--line:rgba(167,243,208,.16);--mute:#A6C6BA}
+html.dark body{background:radial-gradient(700px 500px at 90% 5%,rgba(16,185,129,.28),transparent 70%),radial-gradient(800px 600px at 20% 95%,rgba(6,78,59,.65),transparent 70%),#0A1216;background-attachment:fixed;min-height:100vh}
+html.dark :is(.card,.metric){background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid rgba(167,243,208,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 50px -28px #000}
+html.dark .pane:not(#dash)>.card:first-child{border-top:2px solid #34D399}
+html.dark nav{background:rgba(9,25,23,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid rgba(167,243,208,.14)}
+html.dark .hero{border-color:rgba(110,231,183,.38);box-shadow:0 0 60px -22px rgba(16,185,129,.7)}
+html.dark nav button[aria-selected=true]{box-shadow:inset 0 0 0 1px rgba(110,231,183,.35),0 0 24px -8px #10B981}
+html.dark .mi{background:rgba(16,185,129,.16)!important;color:#6EE7B7!important;box-shadow:0 0 22px -6px rgba(16,185,129,.8)}
+html.dark .metric:nth-child(3) .mi{background:rgba(248,113,113,.14)!important;color:#FCA5A5!important;box-shadow:none}
+html.dark .btn:not(.alt):hover:not(:disabled){box-shadow:0 0 26px -4px #10B981}
+html.dark .hero .btn:not(.alt){box-shadow:0 0 28px -6px #34D399}
+html.dark .node:not(.on) span,html.dark .pill{background:rgba(16,185,129,.14);color:#A7F3D0;border-color:rgba(110,231,183,.3)}
+html.dark :is(textarea,select,input[type=file],.badge,.btn.alt){background-color:rgba(255,255,255,.04)}
+html.dark input[type=file]{background:rgba(16,185,129,.07)}
+html.dark tbody tr td{background:transparent}
+html.dark tbody tr:hover td{background:rgba(16,185,129,.12)}
+html.dark th{background:rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">Introduction to Cryptography · BS Semester VII · Artifact 1</span>
+  <h1>Secure Document Sharing System</h1>
+  <p>Encrypt a file for a recipient with AES-256-GCM, protect its key with RSA-OAEP, and prove that tampering is detected. Everything runs in your browser; no file or key is uploaded.</p>
+</header>
+
+<nav role="tablist" id="tabs">
+  <button role="tab" data-t="dash" data-i="dash" aria-selected="true">Dashboard</button>
+  <button role="tab" data-t="keys" data-i="key" aria-selected="false">Keys</button>
+  <button role="tab" data-t="enc" data-i="lock" aria-selected="false">Encrypt</button>
+  <button role="tab" data-t="dec" data-i="unlock" aria-selected="false">Decrypt</button>
+  <button role="tab" data-t="test" data-i="test" aria-selected="false">Test plan</button>
+  <button role="tab" data-t="design" data-i="doc" aria-selected="false">Design &amp; limits</button>
+</nav>
+
+<section id="dash" class="pane">
+<div class="hero"><div><h2>Secure Your Documents. Share With Confidence.</h2><p>Share documents with authenticated encryption. Your files and keys are processed only in this browser.</p><button class="btn" id="demo">Run live demo</button><button class="btn alt" data-go="enc">Encrypt a file</button><button class="btn alt" data-go="dec">Decrypt a package</button><span id="demoMsg" role="status"></span></div><div class="art"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 4 112 24v42c0 34-22 57-52 70C30 123 8 100 8 66V24Z" fill="#064E3B" stroke="#6EE7B7" stroke-width="3"/><path d="M60 18 99 33v33c0 25-15 43-39 55-24-12-39-30-39-55V33Z" fill="#10B981" opacity=".28"/><rect x="39" y="63" width="42" height="33" rx="7" fill="#D1FAE5"/><path d="M47 63V52a13 13 0 0 1 26 0v11" fill="none" stroke="#D1FAE5" stroke-width="6"/><circle cx="60" cy="77" r="5" fill="#064E3B"/><path d="M60 78v9" stroke="#064E3B" stroke-width="4"/></svg><div class="ring" id="ring"><div><span><b id="done">0 of 4</b>steps done</span></div></div></div></div>
+<div class="card pipe" aria-label="Encryption pipeline"><div class="node"><span data-ic="doc"></span><div><b>Original file</b>Sample document</div></div><div class="node"><span data-ic="lock"></span><div><b>Encrypt</b>AES-256-GCM</div></div><div class="node"><span data-ic="key"></span><div><b>Wrap key</b>RSA-OAEP</div></div><div class="node"><span data-ic="unlock"></span><div><b>Decrypt</b>Verify and open</div></div><div class="node"><span data-ic="shield"></span><div><b>Test</b>Security checks</div></div></div>
+<div class="metrics"><div class="metric"><span class="mi" data-ic="key"></span><div><div class="mv" id="m-keys">Not set</div><div class="ml">Recipient key pair</div></div></div><div class="metric"><span class="mi" data-ic="lock"></span><div><div class="mv" id="m-enc">0</div><div class="ml">Files encrypted</div></div></div><div class="metric"><span class="mi" data-ic="alert"></span><div><div class="mv" id="m-rej">0</div><div class="ml">Packages rejected</div></div></div><div class="metric"><span class="mi" data-ic="test"></span><div><div class="mv" id="m-test">Not run</div><div class="ml">Tests passed</div></div></div></div>
+<div class="dash2"><div class="card"><h2>Workflow</h2><p class="mute">Each step is checked off as you complete it.</p><div class="step" data-step="keys"><span class="n">1</span><div><b>Create keys</b><small>Generate the recipient’s RSA key pair</small></div><button class="btn alt sm" data-go="keys">Open Keys</button></div><div class="step" data-step="enc"><span class="n">2</span><div><b>Encrypt a file</b><small>Protect it for the recipient</small></div><button class="btn alt sm" data-go="enc">Open Encrypt</button></div><div class="step" data-step="dec"><span class="n">3</span><div><b>Verify and decrypt</b><small>Confirm the file is authentic</small></div><button class="btn alt sm" data-go="dec">Open Decrypt</button></div><div class="step" data-step="test"><span class="n">4</span><div><b>Pass the test plan</b><small>Check every required security case</small></div><button class="btn alt sm" data-go="test">Open Test plan</button></div></div><div class="card"><h2>Cryptographic profile</h2><p class="mute">Used by every package.</p><div class="row"><span>File encryption</span><span class="pill">AES-256-GCM</span></div><div class="row"><span>Key protection</span><span class="pill">RSA-2048 OAEP</span></div><div class="row"><span>Nonce</span><span class="pill">96-bit random</span></div><div class="row"><span>Authentication tag</span><span class="pill">128-bit</span></div><div class="row"><span>Processing</span><span class="pill">In your browser</span></div></div></div>
+<div class="card"><h2>Recent activity</h2><ul class="feed" id="feed"><li><span class="mute">No activity yet. Create keys to begin.</span></li></ul></div>
+</section>
+
+<section id="keys" class="pane" hidden>
+  <div class="card">
+    <h2>Recipient key pair</h2>
+    <p class="mute">The recipient generates an RSA-2048 pair. The public key is shared with senders. The private key stays with the recipient and is never placed in a package or the log.</p>
+    <button class="btn" id="gen">Generate test key pairs</button>
+    <div class="status" id="keyStatus">No keys yet. Generate a pair to begin.</div>
+    <div class="grid">
+      <div><label for="pub">Recipient public key (SPKI, Base64)</label><textarea id="pub" spellcheck="false" placeholder="Generate or paste a public key"></textarea>
+        <div class="fp" id="fp"></div><button class="btn alt sm" data-dl="pub">Download public key</button></div>
+      <div><label for="priv">Recipient private key (PKCS#8, Base64)</label><textarea id="priv" spellcheck="false" placeholder="Generate or paste a private key"></textarea>
+        <button class="btn alt sm" data-dl="priv">Download private key</button></div>
+    </div>
+    <p class="mute">An “Outsider” key pair is also created, so you can show that a different private key cannot open the package. Test keys only: if you lose a real private key, its encrypted files are unrecoverable.</p>
+  </div>
+</section>
+
+<section id="enc" class="pane" hidden>
+  <div class="card">
+    <h2>Encrypt a file</h2>
+    <label for="file">Drag a file onto the box or choose one (any type; empty files work)</label>
+    <input type="file" id="file">
+    <button class="btn" id="doEnc">Encrypt for recipient</button>
+    <button class="btn alt" id="dlPkg" disabled>Download package (.sdsp.json)</button>
+    <div class="status" id="encStatus">Select a file to start.</div>
+    <pre id="pkgView" hidden></pre>
+  </div>
+</section>
+
+<section id="dec" class="pane" hidden>
+  <div class="card">
+    <h2>Decrypt and verify</h2>
+    <div class="grid">
+      <div><label for="pkgFile">Package file: drag it onto the box or choose it</label><input type="file" id="pkgFile" accept=".json">
+        <button class="btn alt sm" id="useLast">Use the latest encrypted package</button></div>
+      <div><label for="who">Decrypt with</label>
+        <select id="who"><option value="bob">Recipient private key (from Keys tab)</option><option value="eve">Outsider’s private key (wrong key)</option></select></div>
+    </div>
+    <label>Tamper with the loaded package (simulates an attacker)</label>
+    <button class="btn alt sm" data-tm="ct">Flip a ciphertext bit</button>
+    <button class="btn alt sm" data-tm="tag">Flip a tag bit</button>
+    <button class="btn alt sm" data-tm="nonce">Change nonce</button>
+    <button class="btn alt sm" data-tm="hdr">Rename file in header</button>
+    <button class="btn alt sm" data-tm="bad">Remove a field</button>
+    <button class="btn alt sm" data-tm="reset">Restore original</button>
+    <div class="mute" id="loaded" style="margin-top:8px">No package loaded.</div>
+    <button class="btn" id="doDec">Verify and decrypt</button>
+    <button class="btn alt" id="dlPlain" disabled>Download decrypted file</button>
+    <div class="status" id="decStatus">Load a package, then decrypt.</div>
+  </div>
+  <div class="card"><h3>Activity log</h3><p class="mute">Records outcomes only. Keys and plaintext are never written here.</p><pre id="log">(empty)</pre></div>
+</section>
+
+<section id="test" class="pane" hidden>
+  <div class="card">
+    <h2>Minimum test plan</h2>
+    <p class="mute">Runs every required test against fresh packages and compares expected with actual results.</p>
+    <button class="btn" id="runTests">Run all tests</button>
+    <div class="status" id="testSum">Not run yet.</div>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Test</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+</section>
+
+<section id="design" class="pane" hidden>
+  <div class="card">
+    <h2>Architecture</h2>
+    <div class="flow">
+      <div><b>Sender</b>Selects a file</div>
+      <div><b>Fresh keys</b>Random AES-256 key and 96-bit nonce</div>
+      <div><b>AES-GCM</b>Encrypts file; header is authenticated data</div>
+      <div><b>RSA-OAEP</b>Wraps the AES key with the recipient’s public key</div>
+      <div><b>Transfer</b>JSON package over any channel</div>
+      <div><b>Recipient</b>Unwraps key, verifies tag, then releases plaintext</div>
+    </div>
+    <h3>Package format (version 1)</h3>
+    <div class="tablewrap"><table><thead><tr><th>Field</th><th>Content</th></tr></thead><tbody>
+      <tr><td><code>format</code>, <code>version</code></td><td><code>SDSP</code>, <code>1</code>; unknown values are rejected</td></tr>
+      <tr><td><code>header</code></td><td>JSON string (name, type, size). Passed to AES-GCM as associated data, so any edit fails verification</td></tr>
+      <tr><td><code>nonce</code></td><td>12 random bytes, Base64; new for every file</td></tr>
+      <tr><td><code>ciphertext</code></td><td>AES-256-GCM output, Base64</td></tr>
+      <tr><td><code>tag</code></td><td>16-byte authentication tag, Base64</td></tr>
+      <tr><td><code>wrappedKey</code></td><td>AES key encrypted with RSA-OAEP (SHA-256), Base64</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>What this provides</h3>
+      <p><b>Confidentiality:</b> only the private-key holder recovers the AES key.<br><b>Integrity:</b> a changed ciphertext, tag, nonce or header is rejected before any plaintext is shown.<br><b>Efficiency:</b> symmetric encryption handles the file; public-key encryption handles only a 32-byte key.</p></div>
+    <div class="card"><h3>Trust assumptions and residual risks</h3>
+      <p>The sender must obtain the recipient’s genuine public key; this prototype does not authenticate it (no signatures or certificates). It does not authenticate the sender. It cannot protect against a compromised device, a malicious recipient who leaks the plaintext, or insecure key backups. Deleting a key cannot retract a file already decrypted and downloaded. File size and name length are visible. This is a classroom prototype, not a production system.</p></div>
+  </div>
+  <div class="card"><h3>Key management notes</h3>
+    <p>Back up the private key offline and protect it with a passphrase or hardware store in real use. Distribute public keys through a verified channel and compare fingerprints (shown on the Keys tab). Losing the private key means encrypted packages cannot be recovered.</p></div>
+</section>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const te=new TextEncoder(), td=new TextDecoder();
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async u=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",u)));
+const RSA={name:"RSA-OAEP",hash:"SHA-256"};
+let eve=null,lastPkg=null,loaded=null,loadedOrig=null,plain=null,logTxt="";
+
+function log(m){logTxt+=`[${new Date().toLocaleTimeString()}] ${m}\n`;$("#log").textContent=logTxt}
+function setStatus(el,cls,title,detail){el.className="status "+cls;el.innerHTML="";el.append(title);if(detail){const s=document.createElement("small");s.textContent=detail;el.append(s)}}
+function download(name,data,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ---------- Crypto core ---------- */
+async function genPair(){
+  const k=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,["encrypt","decrypt"]);
+  return {pub:b64(new Uint8Array(await crypto.subtle.exportKey("spki",k.publicKey))),priv:b64(new Uint8Array(await crypto.subtle.exportKey("pkcs8",k.privateKey)))};
+}
+const impPub=s=>crypto.subtle.importKey("spki",ub64(s.trim()),RSA,false,["encrypt"]);
+const impPriv=s=>crypto.subtle.importKey("pkcs8",ub64(s.trim()),RSA,false,["decrypt"]);
+
+async function encryptFile(bytes,name,mime,pubB64){
+  const aes=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt"]);
+  const raw=new Uint8Array(await crypto.subtle.exportKey("raw",aes));
+  const nonce=crypto.getRandomValues(new Uint8Array(12));
+  const header=JSON.stringify({name,mime,size:bytes.length});
+  const out=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:nonce,additionalData:te.encode(header),tagLength:128},aes,bytes));
+  const wrapped=new Uint8Array(await crypto.subtle.encrypt(RSA,await impPub(pubB64),raw));
+  raw.fill(0);
+  return {format:"SDSP",version:1,header,nonce:b64(nonce),ciphertext:b64(out.subarray(0,out.length-16)),tag:b64(out.subarray(out.length-16)),wrappedKey:b64(wrapped)};
+}
+const MSG={
+ OK:["ok","Authentic. File decrypted.","The authentication tag verified, so the content is unchanged."],
+ WRONG_KEY:["bad","Wrong key.","This private key cannot recover the file key. The package was not addressed to it."],
+ AUTH_FAILED:["bad","Corrupted or modified file.","Authentication failed. No plaintext was released."],
+ MALFORMED:["warn","Unsupported or malformed package.","Required fields are missing, wrongly sized, or the format version is unknown."]
+};
+async function decryptPkg(p,privB64){
+  let nonce,ct,tag,wk,hd;
+  try{
+    if(!p||typeof p!=="object"||p.format!=="SDSP"||p.version!==1)throw 0;
+    for(const f of["header","nonce","ciphertext","tag","wrappedKey"])if(typeof p[f]!=="string"||(f!=="ciphertext"&&!p[f]))throw 0;
+    hd=JSON.parse(p.header);nonce=ub64(p.nonce);ct=ub64(p.ciphertext);tag=ub64(p.tag);wk=ub64(p.wrappedKey);
+    if(nonce.length!==12||tag.length!==16)throw 0;
+  }catch{return{code:"MALFORMED"}}
+  let raw;
+  try{raw=new Uint8Array(await crypto.subtle.decrypt(RSA,await impPriv(privB64),wk))}catch{return{code:"WRONG_KEY"}}
+  try{
+    const key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+    const buf=new Uint8Array(ct.length+16);buf.set(ct);buf.set(tag,ct.length);
+    const bytes=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:nonce,additionalData:te.encode(p.header),tagLength:128},key,buf));
+    return{code:"OK",bytes,header:hd};
+  }catch{return{code:"AUTH_FAILED"}}finally{raw.fill(0)}
+}
+
+/* ---------- UI: tabs & keys ---------- */
+$$("#tabs button").forEach(b=>b.onclick=()=>{
+  $$("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  $$(".pane").forEach(p=>p.hidden=p.id!==b.dataset.t);
+});
+const goto=t=>$(`#tabs [data-t=${t}]`).click();
+async function fingerprint(){
+  try{const f=await sha(ub64($("#pub").value.trim()));$("#fp").textContent="Fingerprint: "+f.match(/.{4}/g).slice(0,8).join(" ")}catch{$("#fp").textContent=""}
+}
+$("#pub").oninput=fingerprint;
+async function ensureKeys(){if(!$("#pub").value||!$("#priv").value||!eve)await makeKeys()}
+async function makeKeys(){
+  const btn=$("#gen");btn.disabled=true;setStatus($("#keyStatus"),"","Generating RSA-2048 key pairs…");
+  const[a,b]=await Promise.all([genPair(),genPair()]);
+  $("#pub").value=a.pub;$("#priv").value=a.priv;eve=b;await fingerprint();
+  setStatus($("#keyStatus"),"ok","Keys ready.","Recipient and Outsider pairs were created in memory.");log("Key pairs generated.");btn.disabled=false;
+}
+$("#gen").onclick=makeKeys;
+$$("[data-dl]").forEach(b=>b.onclick=()=>{const k=b.dataset.dl;if(!$("#"+k).value)return;download(k==="pub"?"recipient-public.key":"recipient-private.key",$("#"+k).value,"text/plain");log(`Exported ${k==="pub"?"public":"private"} key file.`)});
+
+/* ---------- UI: encrypt ---------- */
+$("#doEnc").onclick=async()=>{
+  const f=$("#file").files[0],st=$("#encStatus");
+  if(!f)return setStatus(st,"warn","No file selected.","Choose a file first.");
+  if(!$("#pub").value.trim())return setStatus(st,"warn","No recipient public key.","Open the Keys tab and generate or paste one.");
+  try{
+    setStatus(st,"","Encrypting…");
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    lastPkg=await encryptFile(bytes,f.name,f.type||"application/octet-stream",$("#pub").value);
+    const v={...lastPkg};for(const k of["ciphertext","wrappedKey"])v[k]=v[k].slice(0,48)+(v[k].length>48?"… ("+v[k].length+" chars)":"");
+    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;
+    setStatus(st,"ok","Encrypted.",`${f.name} (${bytes.length} bytes) is now an authenticated package. Send it to the recipient.`);
+    log(`Encrypted a ${bytes.length}-byte file.`);
+  }catch(e){setStatus(st,"bad","Encryption failed.","Check that the public key is a valid SPKI RSA key.");log("Encryption failed.")}
+};
+$("#dlPkg").onclick=()=>{download((JSON.parse(lastPkg.header).name||"file")+".sdsp.json",JSON.stringify(lastPkg,null,2),"application/json");log("Package exported.")};
+
+/* ---------- UI: decrypt & tamper ---------- */
+function load(p,label){loadedOrig=JSON.stringify(p);loaded=JSON.parse(loadedOrig);$("#loaded").textContent="Loaded: "+label;}
+$("#pkgFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{load(JSON.parse(await f.text()),f.name)}catch{loaded=null;loadedOrig=null;$("#loaded").textContent="Loaded: "+f.name+" (not valid JSON)";loaded="INVALID"}
+};
+$("#useLast").onclick=()=>lastPkg?load(lastPkg,"latest encrypted package"):setStatus($("#decStatus"),"warn","No package yet.","Encrypt a file first.");
+const flip=(s,i=0)=>{const u=ub64(s);if(!u.length)return s;u[i]^=1;return b64(u)};
+$$("[data-tm]").forEach(b=>b.onclick=()=>{
+  if(!loadedOrig)return setStatus($("#decStatus"),"warn","Nothing to tamper with.","Load a package first.");
+  const t=b.dataset.tm;if(t==="reset"){loaded=JSON.parse(loadedOrig);$("#loaded").textContent="Loaded: original package restored";return}
+  if(typeof loaded!=="object")return;
+  if(t==="ct")loaded.ciphertext=flip(loaded.ciphertext);
+  if(t==="tag")loaded.tag=flip(loaded.tag);
+  if(t==="nonce")loaded.nonce=flip(loaded.nonce);
+  if(t==="hdr")loaded.header=loaded.header.replace(/"name":"/,'"name":"x');
+  if(t==="bad")delete loaded.tag;
+  $("#loaded").textContent="Loaded: package modified ("+b.textContent.toLowerCase()+")";
+});
+$("#doDec").onclick=async()=>{
+  const st=$("#decStatus");$("#dlPlain").disabled=true;plain=null;
+  if(!loaded)return setStatus(st,"warn","No package loaded.","Choose a package file or use the one from step 2.");
+  const key=$("#who").value==="eve"?(eve&&eve.priv):$("#priv").value;
+  if(!key)return setStatus(st,"warn","No private key.","Generate keys on the Keys tab first.");
+  setStatus(st,"","Verifying…");
+  const r=await decryptPkg(loaded==="INVALID"?null:loaded,key);const m=MSG[r.code];
+  setStatus(st,m[0],m[1],m[2]);log(`Decrypt result: ${r.code}`);
+  if(r.code==="OK"){plain={bytes:r.bytes,name:r.header.name||"decrypted.bin"};
+    const h=await sha(r.bytes);st.querySelector("small").textContent+=` ${r.bytes.length} bytes. SHA-256: ${h.slice(0,32)}…`;$("#dlPlain").disabled=false}
+};
+$("#dlPlain").onclick=()=>plain&&download(plain.name,plain.bytes,"application/octet-stream");
+
+/* ---------- Test plan ---------- */
+const tamper=(p,f)=>{const q=JSON.parse(JSON.stringify(p));f(q);return q};
+$("#runTests").onclick=async()=>{
+  const btn=$("#runTests"),tb=$("#tbody");btn.disabled=true;tb.innerHTML="";
+  setStatus($("#testSum"),"","Running tests…");
+  await ensureKeys();
+  const pub=$("#pub").value,priv=$("#priv").value,marker="TOP-SECRET-MARKER-"+hex(crypto.getRandomValues(new Uint8Array(6)));
+  const sample=te.encode("Exam paper draft. "+marker);
+  const base=await encryptFile(sample,"exam.txt","text/plain",pub);
+  const big=crypto.getRandomValues(new Uint8Array(65536));const bigIn=new Uint8Array(1048576);for(let i=0;i<16;i++)bigIn.set(big,i*65536);
+  const roundtrip=async b=>{const p=await encryptFile(b,"f.bin","application/octet-stream",pub);const r=await decryptPkg(p,priv);return r.code==="OK"&&await sha(r.bytes)===await sha(b)?"OK":r.code};
+  const tests=[
+   ["Valid recipient decrypts; output hash equals input hash","OK",async()=>{const r=await decryptPkg(base,priv);return r.code==="OK"&&await sha(r.bytes)===await sha(sample)?"OK":r.code}],
+   ["Different private key cannot recover the data key","WRONG_KEY",()=>decryptPkg(base,eve.priv).then(r=>r.code)],
+   ["One-bit change in ciphertext is rejected","AUTH_FAILED",()=>decryptPkg(tamper(base,q=>q.ciphertext=flip(q.ciphertext,3)),priv).then(r=>r.code)],
+   ["One-bit change in tag is rejected","AUTH_FAILED",()=>decryptPkg(tamper(base,q=>q.tag=flip(q.tag,0)),priv).then(r=>r.code)],
+   ["Modified nonce is rejected","AUTH_FAILED",()=>decryptPkg(tamper(base,q=>q.nonce=flip(q.nonce,0)),priv).then(r=>r.code)],
+   ["Modified header (authenticated data) is rejected","AUTH_FAILED",()=>decryptPkg(tamper(base,q=>q.header=q.header.replace("exam","exom")),priv).then(r=>r.code)],
+   ["Malformed package (missing field, bad nonce length) is rejected","MALFORMED",async()=>{const a=await decryptPkg(tamper(base,q=>delete q.wrappedKey),priv),b=await decryptPkg(tamper(base,q=>q.nonce=b64(new Uint8Array(5))),priv),c=await decryptPkg("junk",priv);return a.code===b.code&&b.code===c.code?a.code:"MIXED"}],
+   ["Empty file round-trips","OK",()=>roundtrip(new Uint8Array(0))],
+   ["1 MB file round-trips with identical hash","OK",()=>roundtrip(bigIn)],
+   ["Encrypting the same file twice gives new nonce and wrapped key","UNIQUE",async()=>{const x=await encryptFile(sample,"exam.txt","text/plain",pub);return x.nonce!==base.nonce&&x.wrappedKey!==base.wrappedKey&&x.ciphertext!==base.ciphertext?"UNIQUE":"REUSED"}],
+   ["Log contains no plaintext, private key or AES key","NO_LEAK",async()=>{log("Test run with marker file.");return!logTxt.includes(marker)&&!logTxt.includes(priv.slice(0,40))?"NO_LEAK":"LEAK"}]
+  ];
+  let pass=0;
+  for(let i=0;i<tests.length;i++){
+    const[n,exp,fn]=tests[i];let act;try{act=await fn()}catch(e){act="ERROR"}
+    const ok=act===exp;pass+=ok;
+    const tr=document.createElement("tr");
+    [i+1,n,exp,act].forEach(v=>{const c=document.createElement("td");c.textContent=v;tr.append(c)});
+    const c=document.createElement("td");c.textContent=ok?"PASS":"FAIL";c.className=ok?"pass":"fail";tr.append(c);tb.append(tr);
+  }
+  setStatus($("#testSum"),pass===tests.length?"ok":"bad",`${pass} of ${tests.length} tests passed.`,pass===tests.length?"Behaviour matches the test plan.":"Review the failing rows.");
+  log(`Test plan finished: ${pass}/${tests.length} passed.`);btn.disabled=false;
+};
+/* ---------- SecureShare shell ---------- */
+const IC={dash:"<rect width='7' height='9' x='3' y='3' rx='1'/><rect width='7' height='5' x='14' y='3' rx='1'/><rect width='7' height='9' x='14' y='12' rx='1'/><rect width='7' height='5' x='3' y='16' rx='1'/>",key:"<path d='m21 2-9.6 9.6'/><circle cx='7.5' cy='15.5' r='5.5'/><path d='m15.5 7.5 3 3L22 7l-3-3'/>",lock:"<rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/>",unlock:"<rect width='18' height='11' x='3' y='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 9.9-1'/>",test:"<path d='m9 11 3 3L22 4'/><path d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/>",doc:"<path d='M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5z'/><path d='M14 2v6h6M8 13h8M8 17h8'/>",alert:"<path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='M12 8v4M12 16h.01'/>",shield:"<path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/>"};
+const svg=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+$$("#tabs button").forEach(b=>{const t=b.textContent;b.innerHTML=svg(b.dataset.i,19)+"<span>"+t+"</span>"});
+$$("[data-ic]").forEach(e=>e.innerHTML=svg(e.dataset.ic,20));
+$("#tabs").insertAdjacentHTML("afterbegin",`<div class="brand"><span class="logo">${svg("shield",20)}</span><span>SecureShare<small>Secure document sharing</small></span></div>`);
+$("#tabs").insertAdjacentHTML("beforeend",`<div class="glass"><b><i></i>Local processing</b>Files and keys stay in this browser tab. Nothing is uploaded.</div>`);
+$$("#tabs button").forEach(b=>b.addEventListener("click",()=>scrollTo(0,0)));
+$$("[data-go]").forEach(b=>b.onclick=()=>goto(b.dataset.go));
+const M={enc:0,rej:0},_log=log;
+log=function(m){_log(m);let r;
+  if(m==="Key pairs generated.")$("#m-keys").textContent="Ready";
+  else if(m.startsWith("Encrypted a"))$("#m-enc").textContent=++M.enc;
+  else if(r=m.match(/^Decrypt result: (\w+)/)){if(r[1]!=="OK")$("#m-rej").textContent=++M.rej}
+  else if(r=m.match(/^Test plan finished: (\d+\/\d+)/))$("#m-test").textContent=r[1];
+};
+
+/* ---------- Dashboard progress & activity ---------- */
+const done=new Set(),feed=[],_log2=log;
+log=function(msg){_log2(msg);
+  const k=msg==="Key pairs generated."?"keys":msg.startsWith("Encrypted a")?"enc":msg==="Decrypt result: OK"?"dec":null;
+  if(k)done.add(k);
+  const t=msg.match(/^Test plan finished: (\d+)\/(\d+)/);if(t)done[t[1]===t[2]?"add":"delete"]("test");
+  $$("[data-step]").forEach((e,i)=>{const d=done.has(e.dataset.step);e.classList.toggle("done",d);e.querySelector(".n").textContent=d?"✓":i+1});
+  $("#done").textContent=done.size+" of 4";$("#ring").style.setProperty("--p",done.size*25);
+  feed.unshift([msg,new Date().toLocaleTimeString()]);feed.length=Math.min(feed.length,5);
+  $("#feed").replaceChildren(...feed.map(([a,b])=>{const li=document.createElement("li"),x=document.createElement("span"),y=document.createElement("time");x.textContent=a;y.textContent=b;li.append(x,y);return li}));
+};
+
+/* ---------- Live demo ---------- */
+$("#demo").onclick=async()=>{
+  const btn=$("#demo"),nodes=$$(".node"),say=t=>$("#demoMsg").textContent=t;
+  const step=async(i,t)=>{nodes[i].classList.add("on");say(t);await new Promise(r=>setTimeout(r,1100))};
+  btn.disabled=true;nodes.forEach(n=>n.classList.remove("on"));
+  try{
+    await step(0,"Preparing keys and a sample document…");
+    if(!$("#pub").value.trim()||!$("#priv").value.trim())await makeKeys();else{if(!eve)eve=await genPair();log("Key pairs generated.")}
+    const bytes=te.encode("Confidential sample document for the SecureShare demo.");
+    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;
+    log(`Encrypted a ${bytes.length}-byte file.`);
+    await step(1,"File encrypted with a fresh AES key.");
+    await step(2,"AES key wrapped with the recipient’s public key.");
+    const good=await decryptPkg(lastPkg,$("#priv").value);log(`Decrypt result: ${good.code}`);
+    if(good.code!=="OK")throw 0;
+    const bad=await decryptPkg({...lastPkg,ciphertext:flip(lastPkg.ciphertext)},$("#priv").value);log(`Decrypt result: ${bad.code}`);
+    await step(3,bad.code==="AUTH_FAILED"?"Original verified. Tampered copy rejected.":"Check the tamper result in the activity list.");
+    await step(4,"Running the test plan…");
+    await $("#runTests").onclick();
+    say(`Demo complete: ${$("#m-test").textContent} tests passed.`);
+  }catch{say("Demo stopped. Generate a new key pair on the Keys tab, then try again.")}
+  btn.disabled=false;
+};
+
+/* ---------- Drop zones ---------- */
+$$("input[type=file]").forEach(i=>{["dragenter","dragover"].forEach(t=>i.addEventListener(t,()=>i.classList.add("drag")));["dragleave","drop"].forEach(t=>i.addEventListener(t,()=>i.classList.remove("drag")))});
+/* A file dropped outside a box must not replace the page and lose the keys */
+["dragover","drop"].forEach(t=>addEventListener(t,e=>{if(e.target.type!=="file"&&e.dataTransfer.types.includes("Files"))e.preventDefault()}));
+
+/* ---------- Dark mode toggle ---------- */
+const mode=document.createElement("button");mode.type="button";mode.className="mode";mode.textContent="Switch to dark mode";
+mode.onclick=()=>{const d=document.documentElement.classList.toggle("dark");mode.textContent=d?"Switch to light mode":"Switch to dark mode"};
+$("header").append(mode);
+mode.click(); /* start in dark glass */
+</script>
+</body>
+</html>
