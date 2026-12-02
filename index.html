@@ -351,13 +351,27 @@ html.dark th{background:rgba(0,0,0,.35)}
     <p>Back up the private key offline and protect it with a passphrase or hardware store in real use. Distribute public keys through a verified channel and compare fingerprints (shown on the Keys tab). Losing the private key means encrypted packages cannot be recovered.</p></div>
 </section>
 <section id="backend" class="pane" hidden>
+  <div class="card">
+    <span class="badge">LIVE BACKEND GUIDE</span>
+    <h2>How to use the backend workflow</h2>
+    <p class="mute">Follow this sender-to-recipient process to demonstrate that your encrypted package is transferred through the FastAPI service and can be retrieved from another browser.</p>
+    <div class="flow">
+      <div><b>1. Deploy API</b>Deploy the repository's Render Blueprint. Copy the HTTPS service URL and keep the generated API token private.</div>
+      <div><b>2. Connect sender</b>Enter the backend URL and API token below, then select Check connection. A successful health check confirms the API is reachable.</div>
+      <div><b>3. Encrypt locally</b>Open Encrypt, select a sample document and encrypt it for the recipient's public key. The plaintext stays in this browser.</div>
+      <div><b>4. Upload package</b>Return here and choose Upload latest encrypted package. The backend stores the encrypted SDSP package and returns a sharing reference.</div>
+      <div><b>5. Share reference</b>Copy the reference and send it to the recipient through a trusted channel. Do not post it publicly.</div>
+      <div><b>6. Retrieve &amp; decrypt</b>Recipient opens this site, enters the same backend URL and sharing reference, retrieves the package, then decrypts locally with the matching private key.</div>
+    </div>
+    <div class="status warn"><b>Before your live demonstration</b><small>The backend must already be deployed and running. A connection check tests reachability; it does not by itself prove upload and retrieval. Use a harmless sample file for the complete end-to-end test.</small></div>
+  </div>
   <div class="card"><h2>Backend connection</h2><p class="mute">Connect this frontend to your deployed FastAPI service. Configure the API URL and access token supplied by your backend deployment.</p>
     <label for="apiUrl">Backend API URL</label><input id="apiUrl" type="url" placeholder="https://your-service.onrender.com" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px">
     <label for="apiToken">Backend access token</label><input id="apiToken" type="password" autocomplete="off" placeholder="Paste your backend API token" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px">
     <button class="btn" id="checkApi">Check connection</button><div class="status" id="apiStatus">Backend not configured.</div>
   </div>
   <div class="grid"><div class="card"><h2>Upload encrypted package</h2><p class="mute">Encrypt a file first, then send only its encrypted SDSP package to the backend.</p><button class="btn" id="uploadApi" disabled>Upload latest encrypted package</button><div class="status" id="uploadStatus">No package uploaded.</div><label for="shareId">Sharing reference</label><input id="shareId" readonly placeholder="Generated after upload" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn alt sm" id="copyShare" disabled>Copy reference</button></div>
-  <div class="card"><h2>Retrieve encrypted package</h2><p class="mute">Enter a sharing reference to retrieve the encrypted package, then decrypt it using the recipient private key.</p><label for="retrieveId">Sharing reference</label><input id="retrieveId" placeholder="Paste sharing reference" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="retrieveApi">Retrieve package</button><div class="status" id="retrieveStatus">Waiting for a reference.</div></div></div>
+  <div class="card"><h2>Retrieve encrypted package</h2><p class="mute">Recipient: enter the backend URL and sharing reference, then retrieve the encrypted package. The recipient does not need the sender upload token; decryption still requires the matching private key.</p><label for="retrieveId">Sharing reference</label><input id="retrieveId" placeholder="Paste sharing reference" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="retrieveApi">Retrieve package</button><div class="status" id="retrieveStatus">Waiting for a reference.</div></div></div>
   <div class="card"><h3>Backend workflow</h3><div class="flow"><div><b>Browser encryption</b>AES-256-GCM protects file content</div><div><b>Key wrapping</b>RSA-OAEP protects the AES key</div><div><b>Authenticated API</b>Bearer token authorizes transfer</div><div><b>Encrypted storage</b>Backend stores SDSP package only</div><div><b>Recipient retrieval</b>Reference fetches encrypted package</div><div><b>Local verification</b>Recipient decrypts and verifies in browser</div></div><p class="mute">The backend never receives plaintext files or private keys. Use HTTPS and keep the API token private. This is an educational prototype and requires production security review before handling sensitive documents.</p></div>
 </section>
 </div>
@@ -529,7 +543,7 @@ const svg=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="n
 $$("#tabs button").forEach(b=>{const t=b.textContent;b.innerHTML=svg(b.dataset.i,19)+"<span>"+t+"</span>"});
 $$("[data-ic]").forEach(e=>e.innerHTML=svg(e.dataset.ic,20));
 $("#tabs").insertAdjacentHTML("afterbegin",`<div class="brand"><span class="logo">${svg("shield",20)}</span><span>SecureShare<small>Secure document sharing</small></span></div>`);
-$("#tabs").insertAdjacentHTML("beforeend",`<div class="glass"><b><i></i>Local processing</b>Files and keys stay in this browser tab. Nothing is uploaded.</div>`);
+$("#tabs").insertAdjacentHTML("beforeend",`<div class="glass"><b><i></i>Client-side encryption</b>Plaintext and private keys stay in your browser. Only encrypted packages are uploaded when you choose the Backend workflow.</div>`);
 $$("#tabs button").forEach(b=>b.addEventListener("click",()=>scrollTo(0,0)));
 $$("[data-go]").forEach(b=>b.onclick=()=>goto(b.dataset.go));
 const M={enc:0,rej:0},_log=log;
