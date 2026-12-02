@@ -237,7 +237,7 @@ html.dark th{background:rgba(0,0,0,.35)}
 <header>
   <span class="badge">Introduction to Cryptography · BS Semester VII · Artifact 1</span>
   <h1>Secure Document Sharing System</h1>
-  <p>Encrypt a file for a recipient with AES-256-GCM, protect its key with RSA-OAEP, and prove that tampering is detected. Everything runs in your browser; no file or key is uploaded.</p>
+  <p>Encrypt a file for a recipient with AES-256-GCM, protect its key with RSA-OAEP, and prove that tampering is detected. Files are encrypted in your browser before encrypted packages are transferred to the backend. Private keys and plaintext never leave your device.</p>
 </header>
 
 <nav role="tablist" id="tabs">
@@ -246,6 +246,7 @@ html.dark th{background:rgba(0,0,0,.35)}
   <button role="tab" data-t="enc" data-i="lock" aria-selected="false">Encrypt</button>
   <button role="tab" data-t="dec" data-i="unlock" aria-selected="false">Decrypt</button>
   <button role="tab" data-t="test" data-i="test" aria-selected="false">Test plan</button>
+  <button role="tab" data-t="backend" data-i="shield" aria-selected="false">Backend</button>
   <button role="tab" data-t="design" data-i="doc" aria-selected="false">Design &amp; limits</button>
 </nav>
 
@@ -253,7 +254,7 @@ html.dark th{background:rgba(0,0,0,.35)}
 <div class="hero"><div><h2>Secure Your Documents. Share With Confidence.</h2><p>Share documents with authenticated encryption. Your files and keys are processed only in this browser.</p><button class="btn" id="demo">Run live demo</button><button class="btn alt" data-go="enc">Encrypt a file</button><button class="btn alt" data-go="dec">Decrypt a package</button><span id="demoMsg" role="status"></span></div><div class="art"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 4 112 24v42c0 34-22 57-52 70C30 123 8 100 8 66V24Z" fill="#064E3B" stroke="#6EE7B7" stroke-width="3"/><path d="M60 18 99 33v33c0 25-15 43-39 55-24-12-39-30-39-55V33Z" fill="#10B981" opacity=".28"/><rect x="39" y="63" width="42" height="33" rx="7" fill="#D1FAE5"/><path d="M47 63V52a13 13 0 0 1 26 0v11" fill="none" stroke="#D1FAE5" stroke-width="6"/><circle cx="60" cy="77" r="5" fill="#064E3B"/><path d="M60 78v9" stroke="#064E3B" stroke-width="4"/></svg><div class="ring" id="ring"><div><span><b id="done">0 of 4</b>steps done</span></div></div></div></div>
 <div class="card pipe" aria-label="Encryption pipeline"><div class="node"><span data-ic="doc"></span><div><b>Original file</b>Sample document</div></div><div class="node"><span data-ic="lock"></span><div><b>Encrypt</b>AES-256-GCM</div></div><div class="node"><span data-ic="key"></span><div><b>Wrap key</b>RSA-OAEP</div></div><div class="node"><span data-ic="unlock"></span><div><b>Decrypt</b>Verify and open</div></div><div class="node"><span data-ic="shield"></span><div><b>Test</b>Security checks</div></div></div>
 <div class="metrics"><div class="metric"><span class="mi" data-ic="key"></span><div><div class="mv" id="m-keys">Not set</div><div class="ml">Recipient key pair</div></div></div><div class="metric"><span class="mi" data-ic="lock"></span><div><div class="mv" id="m-enc">0</div><div class="ml">Files encrypted</div></div></div><div class="metric"><span class="mi" data-ic="alert"></span><div><div class="mv" id="m-rej">0</div><div class="ml">Packages rejected</div></div></div><div class="metric"><span class="mi" data-ic="test"></span><div><div class="mv" id="m-test">Not run</div><div class="ml">Tests passed</div></div></div></div>
-<div class="dash2"><div class="card"><h2>Workflow</h2><p class="mute">Each step is checked off as you complete it.</p><div class="step" data-step="keys"><span class="n">1</span><div><b>Create keys</b><small>Generate the recipient’s RSA key pair</small></div><button class="btn alt sm" data-go="keys">Open Keys</button></div><div class="step" data-step="enc"><span class="n">2</span><div><b>Encrypt a file</b><small>Protect it for the recipient</small></div><button class="btn alt sm" data-go="enc">Open Encrypt</button></div><div class="step" data-step="dec"><span class="n">3</span><div><b>Verify and decrypt</b><small>Confirm the file is authentic</small></div><button class="btn alt sm" data-go="dec">Open Decrypt</button></div><div class="step" data-step="test"><span class="n">4</span><div><b>Pass the test plan</b><small>Check every required security case</small></div><button class="btn alt sm" data-go="test">Open Test plan</button></div></div><div class="card"><h2>Cryptographic profile</h2><p class="mute">Used by every package.</p><div class="row"><span>File encryption</span><span class="pill">AES-256-GCM</span></div><div class="row"><span>Key protection</span><span class="pill">RSA-2048 OAEP</span></div><div class="row"><span>Nonce</span><span class="pill">96-bit random</span></div><div class="row"><span>Authentication tag</span><span class="pill">128-bit</span></div><div class="row"><span>Processing</span><span class="pill">In your browser</span></div></div></div>
+<div class="dash2"><div class="card"><h2>Workflow</h2><p class="mute">Each step is checked off as you complete it.</p><div class="step" data-step="keys"><span class="n">1</span><div><b>Create keys</b><small>Generate the recipient’s RSA key pair</small></div><button class="btn alt sm" data-go="keys">Open Keys</button></div><div class="step" data-step="enc"><span class="n">2</span><div><b>Encrypt a file</b><small>Protect it for the recipient</small></div><button class="btn alt sm" data-go="enc">Open Encrypt</button></div><div class="step" data-step="dec"><span class="n">3</span><div><b>Verify and decrypt</b><small>Confirm the file is authentic</small></div><button class="btn alt sm" data-go="dec">Open Decrypt</button></div><div class="step" data-step="test"><span class="n">4</span><div><b>Pass the test plan</b><small>Check every required security case</small></div><button class="btn alt sm" data-go="test">Open Test plan</button></div></div><div class="card"><h2>Cryptographic profile</h2><p class="mute">Used by every package.</p><div class="row"><span>File encryption</span><span class="pill">AES-256-GCM</span></div><div class="row"><span>Key protection</span><span class="pill">RSA-2048 OAEP</span></div><div class="row"><span>Nonce</span><span class="pill">96-bit random</span></div><div class="row"><span>Authentication tag</span><span class="pill">128-bit</span></div><div class="row"><span>Encryption</span><span class="pill">In your browser</span></div><div class="row"><span>Storage</span><span class="pill">Encrypted packages only</span></div></div></div>
 <div class="card"><h2>Recent activity</h2><ul class="feed" id="feed"><li><span class="mute">No activity yet. Create keys to begin.</span></li></ul></div>
 </section>
 
@@ -348,6 +349,16 @@ html.dark th{background:rgba(0,0,0,.35)}
   </div>
   <div class="card"><h3>Key management notes</h3>
     <p>Back up the private key offline and protect it with a passphrase or hardware store in real use. Distribute public keys through a verified channel and compare fingerprints (shown on the Keys tab). Losing the private key means encrypted packages cannot be recovered.</p></div>
+</section>
+<section id="backend" class="pane" hidden>
+  <div class="card"><h2>Backend connection</h2><p class="mute">Connect this frontend to your deployed FastAPI service. Configure the API URL and access token supplied by your backend deployment.</p>
+    <label for="apiUrl">Backend API URL</label><input id="apiUrl" type="url" placeholder="https://your-service.onrender.com" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px">
+    <label for="apiToken">Backend access token</label><input id="apiToken" type="password" autocomplete="off" placeholder="Paste your backend API token" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px">
+    <button class="btn" id="checkApi">Check connection</button><div class="status" id="apiStatus">Backend not configured.</div>
+  </div>
+  <div class="grid"><div class="card"><h2>Upload encrypted package</h2><p class="mute">Encrypt a file first, then send only its encrypted SDSP package to the backend.</p><button class="btn" id="uploadApi" disabled>Upload latest encrypted package</button><div class="status" id="uploadStatus">No package uploaded.</div><label for="shareId">Sharing reference</label><input id="shareId" readonly placeholder="Generated after upload" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn alt sm" id="copyShare" disabled>Copy reference</button></div>
+  <div class="card"><h2>Retrieve encrypted package</h2><p class="mute">Enter a sharing reference to retrieve the encrypted package, then decrypt it using the recipient private key.</p><label for="retrieveId">Sharing reference</label><input id="retrieveId" placeholder="Paste sharing reference" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="retrieveApi">Retrieve package</button><div class="status" id="retrieveStatus">Waiting for a reference.</div></div></div>
+  <div class="card"><h3>Backend workflow</h3><div class="flow"><div><b>Browser encryption</b>AES-256-GCM protects file content</div><div><b>Key wrapping</b>RSA-OAEP protects the AES key</div><div><b>Authenticated API</b>Bearer token authorizes transfer</div><div><b>Encrypted storage</b>Backend stores SDSP package only</div><div><b>Recipient retrieval</b>Reference fetches encrypted package</div><div><b>Local verification</b>Recipient decrypts and verifies in browser</div></div><p class="mute">The backend never receives plaintext files or private keys. Use HTTPS and keep the API token private. This is an educational prototype and requires production security review before handling sensitive documents.</p></div>
 </section>
 </div>
 
@@ -575,6 +586,38 @@ const mode=document.createElement("button");mode.type="button";mode.className="m
 mode.onclick=()=>{const d=document.documentElement.classList.toggle("dark");mode.textContent=d?"Switch to light mode":"Switch to dark mode"};
 $("header").append(mode);
 mode.click(); /* start in dark glass */
+
+/* ---------- Backend API integration: encrypted packages only ---------- */
+let apiReady=false;
+const apiBase=()=>$("#apiUrl").value.trim().replace(/\\/+$/,"");
+async function apiRequest(path,options={}){
+  const base=apiBase(),token=$("#apiToken").value.trim();
+  if(!base||!token)throw new Error("Enter the backend URL and access token first.");
+  const response=await fetch(base+path,{...options,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json",...(options.headers||{})}});
+  const data=await response.json().catch(()=>({detail:"Backend returned an unreadable response."}));
+  if(!response.ok)throw new Error(data.detail||("Request failed ("+response.status+")"));
+  return data;
+}
+$("#checkApi").onclick=async()=>{
+  const st=$("#apiStatus");setStatus(st,"","Checking backend…");
+  try{const r=await apiRequest("/health",{method:"GET",headers:{}});apiReady=true;setStatus(st,"ok","Backend connected.", "Service: "+(r.service||"SecureShare API")+" · Status: "+r.status);$("#uploadApi").disabled=!lastPkg;log("Backend connection verified.");}
+  catch(e){apiReady=false;$("#uploadApi").disabled=true;setStatus(st,"bad","Connection failed.",e.message);}
+};
+$("#uploadApi").onclick=async()=>{
+  const st=$("#uploadStatus");if(!lastPkg)return setStatus(st,"warn","No encrypted package.","Encrypt a file first.");
+  setStatus(st,"","Uploading encrypted package…");$("#uploadApi").disabled=true;
+  try{const r=await apiRequest("/api/packages",{method:"POST",body:JSON.stringify({package:lastPkg})});$("#shareId").value=r.id;$("#retrieveId").value=r.id;$("#copyShare").disabled=false;setStatus(st,"ok","Encrypted package stored.", "Reference: "+r.id+" · Stored bytes: "+r.size_bytes);log("Encrypted package uploaded to backend.");}
+  catch(e){setStatus(st,"bad","Upload failed.",e.message);}
+  finally{$("#uploadApi").disabled=!apiReady||!lastPkg;}
+};
+$("#retrieveApi").onclick=async()=>{
+  const id=$("#retrieveId").value.trim(),st=$("#retrieveStatus");if(!id)return setStatus(st,"warn","Reference required.","Paste a sharing reference.");
+  setStatus(st,"","Retrieving encrypted package…");
+  try{const r=await apiRequest("/api/packages/"+encodeURIComponent(id),{method:"GET",headers:{}});load(r.package,"backend package "+id);goto("dec");setStatus($("#decStatus"),"ok","Package retrieved from backend.","It remains encrypted. Select the recipient private key and verify/decrypt locally.");setStatus(st,"ok","Package retrieved.","Loaded into the Decrypt tab. No plaintext was sent to the backend.");log("Encrypted package retrieved from backend.");}
+  catch(e){setStatus(st,"bad","Retrieval failed.",e.message);}
+};
+$("#copyShare").onclick=()=>{if($("#shareId").value)navigator.clipboard.writeText($("#shareId").value).then(()=>setStatus($("#uploadStatus"),"ok","Reference copied.","Share this reference with the recipient through a trusted channel.")).catch(()=>setStatus($("#uploadStatus"),"warn","Copy unavailable.","Select and copy the reference manually."));};
+
 </script>
 </body>
 </html>
