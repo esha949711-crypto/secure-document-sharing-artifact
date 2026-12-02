@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: secureshare-api
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: SECURESHARE_API_TOKEN
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/secureshare.db
+      - key: FRONTEND_ORIGINS
+        value: https://esha949711-crypto.github.io,http://localhost:5500,http://127.0.0.1:5500
+      - key: MAX_PACKAGE_BYTES
+        value: "26214400"
+    disk:
+      name: secureshare-data
+      mountPath: /var/data
+      sizeGB: 1
