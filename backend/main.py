@@ -1,7 +1,6 @@
 import hmac
 import json
 import os
-import secrets
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -112,7 +111,7 @@ def save_package(payload: PackageUpload) -> dict[str, Any]:
     return {"id": package_id, "size_bytes": size, "created_at": created_at, "status": "stored"}
 
 
-@app.get("/api/packages/{package_id}", dependencies=[Depends(require_token)])
+@app.get("/api/packages/{package_id}")
 def get_package(package_id: str) -> dict[str, Any]:
     if len(package_id) != 32 or not all(c in "0123456789abcdef" for c in package_id):
         raise HTTPException(status_code=404, detail="Package not found.")
