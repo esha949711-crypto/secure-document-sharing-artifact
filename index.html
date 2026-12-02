@@ -354,24 +354,17 @@ html.dark th{background:rgba(0,0,0,.35)}
   <div class="card">
     <span class="badge">PROJECT BACKEND WORKFLOW</span>
     <h2>Secure document sharing pipeline</h2>
-    <p class="mute">A sender-to-recipient view of how encrypted documents move through the SecureShare backend.</p>
+    <p class="mute">The complete journey of a document from the sender to the intended recipient.</p>
     <div class="flow">
       <div><b>01 · Browser encryption</b>AES-256-GCM encrypts the document locally. Plaintext stays on the sender's device.</div>
       <div><b>02 · Key protection</b>RSA-OAEP wraps the AES key with the recipient's public key.</div>
-      <div><b>03 · FastAPI transfer</b>The frontend sends the encrypted SDSP package over HTTPS. Bearer-token authentication protects uploads.</div>
-      <div><b>04 · Encrypted storage</b>FastAPI validates and stores the encrypted package in SQLite. No plaintext or private key is stored.</div>
-      <div><b>05 · Recipient retrieval</b>The recipient uses the sharing reference to retrieve the encrypted package.</div>
-      <div><b>06 · Local verification &amp; decryption</b>The recipient's browser verifies and decrypts the package with the matching private key.</div>
+      <div><b>03 · Secure API transfer</b>The encrypted SDSP package is sent to the FastAPI backend over HTTPS.</div>
+      <div><b>04 · Encrypted storage</b>The backend validates and stores the encrypted package in the SQLite database.</div>
+      <div><b>05 · Recipient retrieval</b>The recipient retrieves the encrypted package using its unique sharing reference.</div>
+      <div><b>06 · Local verification &amp; decryption</b>The recipient's browser verifies the package and decrypts it using the matching private key.</div>
     </div>
-    <p class="mute">Data flow: Sender browser → FastAPI API → SQLite encrypted storage → Recipient browser.</p>
+    <p class="mute">Sender browser → FastAPI backend → SQLite encrypted storage → Recipient browser</p>
   </div>
-  <div class="card"><h2>Backend connection</h2><p class="mute">Connect the website to the deployed FastAPI service to run the project workflow.</p>
-    <label for="apiUrl">Backend API URL</label><input id="apiUrl" type="url" placeholder="https://your-service.onrender.com" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px">
-    <label for="apiToken">Backend access token</label><input id="apiToken" type="password" autocomplete="off" placeholder="Paste your backend API token" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px">
-    <button class="btn" id="checkApi">Check connection</button><div class="status" id="apiStatus">Backend not configured.</div>
-  </div>
-  <div class="grid"><div class="card"><h2>Upload encrypted package</h2><p class="mute">Encrypt a document first, then upload its encrypted SDSP package.</p><button class="btn" id="uploadApi" disabled>Upload latest encrypted package</button> <button class="btn alt" id="verifyWorkflow" disabled>Run end-to-end workflow test</button><div class="status" id="uploadStatus">No package uploaded.</div><p class="mute">The test uploads the package, retrieves it using the generated reference, and checks the returned package. Decryption remains local in the Decrypt tab.</p><label for="shareId">Sharing reference</label><input id="shareId" readonly placeholder="Generated after upload" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn alt sm" id="copyShare" disabled>Copy reference</button></div>
-  <div class="card"><h2>Retrieve encrypted package</h2><p class="mute">Recipient: enter the backend URL and sharing reference to retrieve the encrypted package. The matching private key is still required for local decryption.</p><label for="retrieveId">Sharing reference</label><input id="retrieveId" placeholder="Paste sharing reference" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn" id="retrieveApi">Retrieve package</button><div class="status" id="retrieveStatus">Waiting for a reference.</div></div></div>
 </section>
 </div>
 
@@ -462,7 +455,7 @@ $("#doEnc").onclick=async()=>{
     const bytes=new Uint8Array(await f.arrayBuffer());
     lastPkg=await encryptFile(bytes,f.name,f.type||"application/octet-stream",$("#pub").value);
     const v={...lastPkg};for(const k of["ciphertext","wrappedKey"])v[k]=v[k].slice(0,48)+(v[k].length>48?"… ("+v[k].length+" chars)":"");
-    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;refreshWorkflowButtons();
+    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;
     setStatus(st,"ok","Encrypted.",`${f.name} (${bytes.length} bytes) is now an authenticated package. Send it to the recipient.`);
     log(`Encrypted a ${bytes.length}-byte file.`);
   }catch(e){setStatus(st,"bad","Encryption failed.","Check that the public key is a valid SPKI RSA key.");log("Encryption failed.")}
@@ -574,7 +567,7 @@ $("#demo").onclick=async()=>{
     await step(0,"Preparing keys and a sample document…");
     if(!$("#pub").value.trim()||!$("#priv").value.trim())await makeKeys();else{if(!eve)eve=await genPair();log("Key pairs generated.")}
     const bytes=te.encode("Confidential sample document for the SecureShare demo.");
-    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;refreshWorkflowButtons();
+    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;
     log(`Encrypted a ${bytes.length}-byte file.`);
     await step(1,"File encrypted with a fresh AES key.");
     await step(2,"AES key wrapped with the recipient’s public key.");
@@ -599,76 +592,6 @@ const mode=document.createElement("button");mode.type="button";mode.className="m
 mode.onclick=()=>{const d=document.documentElement.classList.toggle("dark");mode.textContent=d?"Switch to light mode":"Switch to dark mode"};
 $("header").append(mode);
 mode.click(); /* start in dark glass */
-
-/* ---------- Backend API integration: encrypted packages only ---------- */
-let apiReady=false;
-const apiBase=()=>{let value=$("#apiUrl").value.trim();while(value.endsWith("/"))value=value.slice(0,-1);return value};
-async function apiRequest(path,options={},requireToken=true){
-  const base=apiBase(),token=$("#apiToken").value.trim();
-  if(!base)throw new Error("Enter the backend URL first.");
-  if(requireToken&&!token)throw new Error("Enter the backend access token first.");
-  const headers={...(options.headers||{})};
-  if(token&&requireToken)headers.Authorization="Bearer "+token;
-  if(options.body)headers["Content-Type"]="application/json";
-  const response=await fetch(base+path,{...options,headers});
-  const data=await response.json().catch(()=>({detail:"Backend returned an unreadable response."}));
-  if(!response.ok)throw new Error(data.detail||("Request failed ("+response.status+")"));
-  return data;
-}
-function refreshWorkflowButtons(){
-  const ready=apiReady&&!!$("#apiToken").value.trim()&&!!lastPkg;
-  $("#uploadApi").disabled=!ready;
-  $("#verifyWorkflow").disabled=!ready;
-}
-$("#checkApi").onclick=async()=>{
-  const st=$("#apiStatus");setStatus(st,"","Checking backend health…");
-  apiReady=false;refreshWorkflowButtons();
-  try{
-    const r=await apiRequest("/health",{method:"GET"},false);
-    apiReady=true;
-    const hasToken=!!$("#apiToken").value.trim();
-    setStatus(st,hasToken?"ok":"warn",hasToken?"Backend reachable and upload token entered.":"Backend is reachable; upload token is still required.", "Service: "+(r.service||"SecureShare API")+" · Status: "+r.status);
-    refreshWorkflowButtons();log("Backend health check passed.");
-  }catch(e){apiReady=false;refreshWorkflowButtons();setStatus(st,"bad","Connection failed.",e.message);}
-};
-$("#uploadApi").onclick=async()=>{
-  const st=$("#uploadStatus");if(!lastPkg)return setStatus(st,"warn","No encrypted package.","Encrypt a file first.");
-  setStatus(st,"","Uploading encrypted package…");refreshWorkflowButtons();
-  try{const r=await apiRequest("/api/packages",{method:"POST",body:JSON.stringify({package:lastPkg})});$("#shareId").value=r.id;$("#retrieveId").value=r.id;$("#copyShare").disabled=false;setStatus(st,"ok","Encrypted package stored.", "Reference: "+r.id+" · Stored bytes: "+r.size_bytes);log("Encrypted package uploaded to backend.");}
-  catch(e){setStatus(st,"bad","Upload failed.",e.message);}
-  finally{refreshWorkflowButtons();}
-};
-$("#verifyWorkflow").onclick=async()=>{
-  const st=$("#uploadStatus");
-  if(!lastPkg)return setStatus(st,"warn","No encrypted package.","Encrypt a harmless sample file first.");
-  if(!apiBase()||!$("#apiToken").value.trim())return setStatus(st,"warn","Backend settings required.","Enter the backend URL and upload token, then check the connection.");
-  const btn=$("#verifyWorkflow");btn.disabled=true;
-  setStatus(st,"","Step 1 of 3: uploading encrypted package…");
-  try{
-    const saved=await apiRequest("/api/packages",{method:"POST",body:JSON.stringify({package:lastPkg})});
-    $("#shareId").value=saved.id;$("#retrieveId").value=saved.id;$("#copyShare").disabled=false;
-    setStatus(st,"","Step 2 of 3: retrieving package using the generated reference…");
-    const received=await fetch(apiBase()+"/api/packages/"+encodeURIComponent(saved.id));
-    const payload=await received.json().catch(()=>({detail:"Backend returned an unreadable response."}));
-    if(!received.ok)throw new Error(payload.detail||("Retrieval failed ("+received.status+")"));
-    if(!payload.package||payload.package.format!=="SDSP"||payload.package.version!==1)throw new Error("The backend response did not contain a valid SDSP package.");
-    setStatus(st,"","Step 3 of 3: validating the returned encrypted package…");
-    const original=JSON.stringify(lastPkg),roundTrip=JSON.stringify(payload.package);
-    if(original!==roundTrip)throw new Error("The retrieved package did not match the uploaded package.");
-    load(payload.package,"verified backend round-trip "+saved.id);
-    setStatus(st,"ok","End-to-end backend workflow passed.","Upload ✓ · Retrieve ✓ · Package integrity check ✓ · Reference: "+saved.id+". Continue to the Decrypt tab and decrypt locally with the matching private key.");
-    log("End-to-end backend workflow passed: upload, retrieve and package match.");
-  }catch(e){setStatus(st,"bad","End-to-end workflow failed.",e.message);}
-  finally{btn.disabled=!apiReady||!lastPkg||!$("#apiToken").value.trim();}
-};
-$("#retrieveApi").onclick=async()=>{
-  const id=$("#retrieveId").value.trim(),st=$("#retrieveStatus");if(!id)return setStatus(st,"warn","Reference required.","Paste a sharing reference.");
-  setStatus(st,"","Retrieving encrypted package…");
-  try{const response=await fetch(apiBase()+"/api/packages/"+encodeURIComponent(id));const r=await response.json().catch(()=>({detail:"Backend returned an unreadable response."}));if(!response.ok)throw new Error(r.detail||("Request failed ("+response.status+")"));if(!r.package||r.package.format!=="SDSP"||r.package.version!==1)throw new Error("The backend response is not a valid SDSP package.");load(r.package,"backend package "+id);goto("dec");setStatus($("#decStatus"),"ok","Package retrieved from backend.","It remains encrypted. Select the recipient private key and verify/decrypt locally.");setStatus(st,"ok","Package retrieved.","Loaded into the Decrypt tab. No plaintext was sent to the backend.");log("Encrypted package retrieved from backend.");}
-  catch(e){setStatus(st,"bad","Retrieval failed.",e.message);}
-};
-$("#apiToken").addEventListener("input",refreshWorkflowButtons);
-$("#copyShare").onclick=()=>{if($("#shareId").value)navigator.clipboard.writeText($("#shareId").value).then(()=>setStatus($("#uploadStatus"),"ok","Reference copied.","Share this reference with the recipient through a trusted channel.")).catch(()=>setStatus($("#uploadStatus"),"warn","Copy unavailable.","Select and copy the reference manually."));};
 
 </script>
 </body>
