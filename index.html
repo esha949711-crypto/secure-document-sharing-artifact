@@ -589,7 +589,7 @@ mode.click(); /* start in dark glass */
 
 /* ---------- Backend API integration: encrypted packages only ---------- */
 let apiReady=false;
-const apiBase=()=>$("#apiUrl").value.trim().replace(/\\/+$/,"");
+const apiBase=()=>{let value=$("#apiUrl").value.trim();while(value.endsWith("/"))value=value.slice(0,-1);return value};
 async function apiRequest(path,options={}){
   const base=apiBase(),token=$("#apiToken").value.trim();
   if(!base||!token)throw new Error("Enter the backend URL and access token first.");
