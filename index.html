@@ -463,7 +463,7 @@ $("#doEnc").onclick=async()=>{
     const bytes=new Uint8Array(await f.arrayBuffer());
     lastPkg=await encryptFile(bytes,f.name,f.type||"application/octet-stream",$("#pub").value);
     const v={...lastPkg};for(const k of["ciphertext","wrappedKey"])v[k]=v[k].slice(0,48)+(v[k].length>48?"… ("+v[k].length+" chars)":"");
-    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;$("#uploadApi").disabled=!apiReady;
+    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;refreshWorkflowButtons();
     setStatus(st,"ok","Encrypted.",`${f.name} (${bytes.length} bytes) is now an authenticated package. Send it to the recipient.`);
     log(`Encrypted a ${bytes.length}-byte file.`);
   }catch(e){setStatus(st,"bad","Encryption failed.","Check that the public key is a valid SPKI RSA key.");log("Encryption failed.")}
@@ -575,7 +575,7 @@ $("#demo").onclick=async()=>{
     await step(0,"Preparing keys and a sample document…");
     if(!$("#pub").value.trim()||!$("#priv").value.trim())await makeKeys();else{if(!eve)eve=await genPair();log("Key pairs generated.")}
     const bytes=te.encode("Confidential sample document for the SecureShare demo.");
-    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;$("#uploadApi").disabled=!apiReady;
+    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;refreshWorkflowButtons();
     log(`Encrypted a ${bytes.length}-byte file.`);
     await step(1,"File encrypted with a fresh AES key.");
     await step(2,"AES key wrapped with the recipient’s public key.");
