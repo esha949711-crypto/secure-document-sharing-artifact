@@ -74,15 +74,15 @@ The browser frontend is hosted separately by GitHub Pages. Backend URL and token
 
 - `GET /health` — public health check.
 - `POST /api/packages` — authenticated upload; JSON body: `{"package": { ...SDSP package... }}`.
-- `GET /api/packages/{id}` — authenticated retrieval.
+- `GET /api/packages/{id}` — retrieval using an unguessable 128-bit sharing reference (capability link).
 - `GET /api/packages?limit=20` — authenticated metadata listing.
 
-Authenticated requests use `Authorization: Bearer YOUR_TOKEN`. The service enforces a configurable 25 MB serialized-package limit by default.
+Uploads and package listing use `Authorization: Bearer YOUR_TOKEN`. Retrieval uses the unguessable sharing reference as a bearer capability, so do not publish it publicly. The service enforces a configurable 25 MB serialized-package limit by default.
 
 ## Security notes
 
 - Plaintext and private keys are never sent to the API by this application.
 - The API token authorizes access to package storage; it is a shared demo credential, not per-user identity or recipient authorization.
-- Anyone who obtains both a sharing reference and the API token can retrieve the encrypted package. Share references through a trusted channel and keep the token private.
+- Anyone who obtains a sharing reference can retrieve that encrypted package. Treat references as secret bearer links and share them only with the intended recipient. Share references through a trusted channel and keep the token private.
 - SQLite persistent storage requires a persistent disk. The included Render blueprint provisions one on a paid disk-capable plan.
 - This is a classroom prototype, not a production document-management service. A production deployment should add per-user authentication/authorization, rate limiting, audit retention policies, key verification/signatures, malware scanning strategy, backups, and security review.
