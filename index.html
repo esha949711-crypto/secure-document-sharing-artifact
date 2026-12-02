@@ -449,7 +449,7 @@ $("#doEnc").onclick=async()=>{
     const bytes=new Uint8Array(await f.arrayBuffer());
     lastPkg=await encryptFile(bytes,f.name,f.type||"application/octet-stream",$("#pub").value);
     const v={...lastPkg};for(const k of["ciphertext","wrappedKey"])v[k]=v[k].slice(0,48)+(v[k].length>48?"… ("+v[k].length+" chars)":"");
-    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;
+    $("#pkgView").textContent=JSON.stringify(v,null,2);$("#pkgView").hidden=false;$("#dlPkg").disabled=false;$("#uploadApi").disabled=!apiReady;
     setStatus(st,"ok","Encrypted.",`${f.name} (${bytes.length} bytes) is now an authenticated package. Send it to the recipient.`);
     log(`Encrypted a ${bytes.length}-byte file.`);
   }catch(e){setStatus(st,"bad","Encryption failed.","Check that the public key is a valid SPKI RSA key.");log("Encryption failed.")}
@@ -561,7 +561,7 @@ $("#demo").onclick=async()=>{
     await step(0,"Preparing keys and a sample document…");
     if(!$("#pub").value.trim()||!$("#priv").value.trim())await makeKeys();else{if(!eve)eve=await genPair();log("Key pairs generated.")}
     const bytes=te.encode("Confidential sample document for the SecureShare demo.");
-    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;
+    lastPkg=await encryptFile(bytes,"sample.txt","text/plain",$("#pub").value);$("#dlPkg").disabled=false;$("#uploadApi").disabled=!apiReady;
     log(`Encrypted a ${bytes.length}-byte file.`);
     await step(1,"File encrypted with a fresh AES key.");
     await step(2,"AES key wrapped with the recipient’s public key.");
@@ -613,7 +613,7 @@ $("#uploadApi").onclick=async()=>{
 $("#retrieveApi").onclick=async()=>{
   const id=$("#retrieveId").value.trim(),st=$("#retrieveStatus");if(!id)return setStatus(st,"warn","Reference required.","Paste a sharing reference.");
   setStatus(st,"","Retrieving encrypted package…");
-  try{const r=await apiRequest("/api/packages/"+encodeURIComponent(id),{method:"GET",headers:{}});load(r.package,"backend package "+id);goto("dec");setStatus($("#decStatus"),"ok","Package retrieved from backend.","It remains encrypted. Select the recipient private key and verify/decrypt locally.");setStatus(st,"ok","Package retrieved.","Loaded into the Decrypt tab. No plaintext was sent to the backend.");log("Encrypted package retrieved from backend.");}
+  try{const response=await fetch(apiBase()+"/api/packages/"+encodeURIComponent(id));const r=await response.json().catch(()=>({detail:"Backend returned an unreadable response."}));if(!response.ok)throw new Error(r.detail||("Request failed ("+response.status+")"));load(r.package,"backend package "+id);goto("dec");setStatus($("#decStatus"),"ok","Package retrieved from backend.","It remains encrypted. Select the recipient private key and verify/decrypt locally.");setStatus(st,"ok","Package retrieved.","Loaded into the Decrypt tab. No plaintext was sent to the backend.");log("Encrypted package retrieved from backend.");}
   catch(e){setStatus(st,"bad","Retrieval failed.",e.message);}
 };
 $("#copyShare").onclick=()=>{if($("#shareId").value)navigator.clipboard.writeText($("#shareId").value).then(()=>setStatus($("#uploadStatus"),"ok","Reference copied.","Share this reference with the recipient through a trusted channel.")).catch(()=>setStatus($("#uploadStatus"),"warn","Copy unavailable.","Select and copy the reference manually."));};
