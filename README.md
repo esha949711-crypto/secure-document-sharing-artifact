@@ -70,6 +70,19 @@ Interactive API docs: `http://127.0.0.1:8000/docs`
 
 The browser frontend is hosted separately by GitHub Pages. Backend URL and token are entered in the Backend tab; do not commit secrets to this repository or put them in frontend source code.
 
+## Demonstrate the complete live workflow
+
+1. Deploy the FastAPI service using the repository's `render.yaml` Blueprint. Wait until the Render service is live.
+2. In the Render service environment, copy the generated `SECURESHARE_API_TOKEN`. Keep it private; never commit it to GitHub or share it in a public screenshot.
+3. Open the GitHub Pages website and select **Backend**. Enter the deployed HTTPS backend URL and the token, then choose **Check connection**.
+4. Open **Keys** and generate a recipient key pair. Keep the private key safe; provide the public key to the sender through a trusted channel.
+5. Open **Encrypt**, choose a harmless sample document, and encrypt it using the recipient's public key.
+6. Return to **Backend** and choose **Run end-to-end workflow test**. The website uploads the encrypted package, retrieves it using the newly created sharing reference, and checks that the returned SDSP package matches the uploaded package.
+7. Copy the sharing reference and send it to the recipient privately. On another browser/device, open the same website, enter the backend URL and reference, then choose **Retrieve package**.
+8. On the recipient device, open **Decrypt**, import the matching private key, and decrypt the package. The plaintext is released only after AES-GCM authentication succeeds.
+
+The workflow test verifies a real API upload and retrieval round trip; it does not replace the final recipient-side private-key decryption. A successful `/health` check only proves that the API is reachable. Use the end-to-end workflow test to demonstrate storage and retrieval.
+
 ## API
 
 - `GET /health` — public health check.
