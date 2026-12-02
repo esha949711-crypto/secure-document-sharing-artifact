@@ -99,3 +99,24 @@ Uploads and package listing use `Authorization: Bearer YOUR_TOKEN`. Retrieval us
 - Anyone who obtains a sharing reference can retrieve that encrypted package. Treat references as secret bearer links and share them only with the intended recipient. Share references through a trusted channel and keep the token private.
 - SQLite persistent storage requires a persistent disk. The included Render blueprint provisions one on a paid disk-capable plan.
 - This is a classroom prototype, not a production document-management service. A production deployment should add per-user authentication/authorization, rate limiting, audit retention policies, key verification/signatures, malware scanning strategy, backups, and security review.
+
+## Automated backend checks
+
+GitHub Actions runs the backend API integration tests on pushes to `main`/ `master`, pull requests, and manual workflow dispatches. The tests cover:
+
+- Public health endpoint response.
+- Rejection of uploads without the Bearer token.
+- Authenticated upload, reference-based retrieval, and authenticated package listing.
+- Rejection of unsupported SDSP package formats.
+- A 404 response for an unknown sharing reference.
+
+Run the same checks locally:
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+python -m pip install pytest httpx
+pytest -q tests
+```
+
+These automated tests use a temporary SQLite database and a test-only API token; they do not connect to or modify the deployed service. The website's **Run end-to-end workflow test** is the live integration demonstration: it uploads the browser-encrypted package to your deployed API, retrieves it with the generated reference, and compares the returned package with the original. The final private-key decryption is performed separately in the recipient's browser.
