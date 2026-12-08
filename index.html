@@ -292,8 +292,6 @@ html.dark th{background:rgba(0,0,0,.35)}
     <div class="grid">
       <div><label for="pkgFile">Package file: drag it onto the box or choose it</label><input type="file" id="pkgFile" accept=".json">
         <button class="btn alt sm" id="useLast">Use the latest encrypted package</button></div>
-      <div><label for="who">Decrypt with</label>
-        <select id="who"><option value="bob">Recipient private key (uploaded or Keys tab)</option><option value="eve">Outsider’s private key (wrong key)</option></select></div>
     </div>
     <label for="privateKeyFile">Upload recipient private key (.pem / .key)</label>
     <input type="file" id="privateKeyFile" accept=".pem,.key,.txt,text/plain,application/x-pem-file">
@@ -506,7 +504,7 @@ $$("[data-tm]").forEach(b=>b.onclick=()=>{
 $("#doDec").onclick=async()=>{
   const st=$("#decStatus");$("#dlPlain").disabled=true;plain=null;
   if(!loaded)return setStatus(st,"warn","No package loaded.","Choose a package file or use the one from step 2.");
-  const key=$("#who").value==="eve"?(eve&&eve.priv):(uploadedPrivateKey||$("#priv").value);
+  const key=uploadedPrivateKey||$("#priv").value;
   if(!key)return setStatus(st,"warn","No private key.","Generate keys on the Keys tab first.");
   setStatus(st,"","Verifying…");
   const r=await decryptPkg(loaded==="INVALID"?null:loaded,key);const m=MSG[r.code];
