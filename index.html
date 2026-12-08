@@ -293,8 +293,11 @@ html.dark th{background:rgba(0,0,0,.35)}
       <div><label for="pkgFile">Package file: drag it onto the box or choose it</label><input type="file" id="pkgFile" accept=".json">
         <button class="btn alt sm" id="useLast">Use the latest encrypted package</button></div>
       <div><label for="who">Decrypt with</label>
-        <select id="who"><option value="bob">Recipient private key (from Keys tab)</option><option value="eve">Outsider’s private key (wrong key)</option></select></div>
+        <select id="who"><option value="bob">Recipient private key (uploaded or Keys tab)</option><option value="eve">Outsider’s private key (wrong key)</option></select></div>
     </div>
+    <label for="privateKeyFile">Upload recipient private key (.pem / .key)</label>
+    <input type="file" id="privateKeyFile" accept=".pem,.key,.txt,text/plain,application/x-pem-file">
+    <div class="mute" id="privateKeyStatus" role="status" style="margin-top:8px">No private key file uploaded. You can upload a PKCS#8 PEM private key or a Base64 PKCS#8 key.</div>
     <label>Tamper with the loaded package (simulates an attacker)</label>
     <button class="btn alt sm" data-tm="ct">Flip a ciphertext bit</button>
     <button class="btn alt sm" data-tm="tag">Flip a tag bit</button>
@@ -377,7 +380,7 @@ const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=u=>[...u].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sha=async u=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",u)));
 const RSA={name:"RSA-OAEP",hash:"SHA-256"};
-let eve=null,lastPkg=null,loaded=null,loadedOrig=null,plain=null,logTxt="";
+let eve=null,lastPkg=null,loaded=null,loadedOrig=null,plain=null,logTxt="",uploadedPrivateKey=null;
 
 function log(m){logTxt+=`[${new Date().toLocaleTimeString()}] ${m}\n`;$("#log").textContent=logTxt}
 function setStatus(el,cls,title,detail){el.className="status "+cls;el.innerHTML="";el.append(title);if(detail){const s=document.createElement("small");s.textContent=detail;el.append(s)}}
@@ -435,6 +438,25 @@ async function fingerprint(){
   try{const f=await sha(ub64($("#pub").value.trim()));$("#fp").textContent="Fingerprint: "+f.match(/.{4}/g).slice(0,8).join(" ")}catch{$("#fp").textContent=""}
 }
 $("#pub").oninput=fingerprint;
+$("#privateKeyFile").onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];
+  uploadedPrivateKey=null;
+  if(!file){$("#privateKeyStatus").textContent="No private key file uploaded.";return}
+  try{
+    const raw=await file.text();
+    const key=raw.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s+/g,"").trim();
+    if(!key)throw new Error("The selected file is empty.");
+    await impPriv(key);
+    uploadedPrivateKey=key;
+    $("#who").value="bob";
+    $("#privateKeyStatus").textContent="Private key loaded: "+file.name+" — ready to decrypt. The key stays in this browser.";
+    log("Private key file loaded locally.");
+  }catch(err){
+    uploadedPrivateKey=null;
+    $("#privateKeyStatus").textContent="Could not read this key. Upload an unencrypted PKCS#8 PEM private key (BEGIN PRIVATE KEY) or Base64 PKCS#8 key.";
+    setStatus($("#decStatus"),"bad","Private key not accepted.","Check that the file is a valid PKCS#8 RSA private key.");
+  }
+};
 async function ensureKeys(){if(!$("#pub").value||!$("#priv").value||!eve)await makeKeys()}
 async function makeKeys(){
   const btn=$("#gen");btn.disabled=true;setStatus($("#keyStatus"),"","Generating RSA-2048 key pairs…");
@@ -484,7 +506,7 @@ $$("[data-tm]").forEach(b=>b.onclick=()=>{
 $("#doDec").onclick=async()=>{
   const st=$("#decStatus");$("#dlPlain").disabled=true;plain=null;
   if(!loaded)return setStatus(st,"warn","No package loaded.","Choose a package file or use the one from step 2.");
-  const key=$("#who").value==="eve"?(eve&&eve.priv):$("#priv").value;
+  const key=$("#who").value==="eve"?(eve&&eve.priv):(uploadedPrivateKey||$("#priv").value);
   if(!key)return setStatus(st,"warn","No private key.","Generate keys on the Keys tab first.");
   setStatus(st,"","Verifying…");
   const r=await decryptPkg(loaded==="INVALID"?null:loaded,key);const m=MSG[r.code];
