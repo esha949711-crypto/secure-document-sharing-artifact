@@ -247,7 +247,6 @@ html.dark th{background:rgba(0,0,0,.35)}
   <button role="tab" data-t="dec" data-i="unlock" aria-selected="false">Decrypt</button>
   <button role="tab" data-t="test" data-i="test" aria-selected="false">Test plan</button>
   <button role="tab" data-t="backend" data-i="shield" aria-selected="false">Backend</button>
-  <button role="tab" data-t="design" data-i="doc" aria-selected="false">Design &amp; limits</button>
 </nav>
 
 <section id="dash" class="pane">
@@ -321,36 +320,6 @@ html.dark th{background:rgba(0,0,0,.35)}
   </div>
 </section>
 
-<section id="design" class="pane" hidden>
-  <div class="card">
-    <h2>Architecture</h2>
-    <div class="flow">
-      <div><b>Sender</b>Selects a file</div>
-      <div><b>Fresh keys</b>Random AES-256 key and 96-bit nonce</div>
-      <div><b>AES-GCM</b>Encrypts file; header is authenticated data</div>
-      <div><b>RSA-OAEP</b>Wraps the AES key with the recipient’s public key</div>
-      <div><b>Transfer</b>JSON package over any channel</div>
-      <div><b>Recipient</b>Unwraps key, verifies tag, then releases plaintext</div>
-    </div>
-    <h3>Package format (version 1)</h3>
-    <div class="tablewrap"><table><thead><tr><th>Field</th><th>Content</th></tr></thead><tbody>
-      <tr><td><code>format</code>, <code>version</code></td><td><code>SDSP</code>, <code>1</code>; unknown values are rejected</td></tr>
-      <tr><td><code>header</code></td><td>JSON string (name, type, size). Passed to AES-GCM as associated data, so any edit fails verification</td></tr>
-      <tr><td><code>nonce</code></td><td>12 random bytes, Base64; new for every file</td></tr>
-      <tr><td><code>ciphertext</code></td><td>AES-256-GCM output, Base64</td></tr>
-      <tr><td><code>tag</code></td><td>16-byte authentication tag, Base64</td></tr>
-      <tr><td><code>wrappedKey</code></td><td>AES key encrypted with RSA-OAEP (SHA-256), Base64</td></tr>
-    </tbody></table></div>
-  </div>
-  <div class="grid">
-    <div class="card"><h3>What this provides</h3>
-      <p><b>Confidentiality:</b> only the private-key holder recovers the AES key.<br><b>Integrity:</b> a changed ciphertext, tag, nonce or header is rejected before any plaintext is shown.<br><b>Efficiency:</b> symmetric encryption handles the file; public-key encryption handles only a 32-byte key.</p></div>
-    <div class="card"><h3>Trust assumptions and residual risks</h3>
-      <p>The sender must obtain the recipient’s genuine public key; this prototype does not authenticate it (no signatures or certificates). It does not authenticate the sender. It cannot protect against a compromised device, a malicious recipient who leaks the plaintext, or insecure key backups. Deleting a key cannot retract a file already decrypted and downloaded. File size and name length are visible. This is a classroom prototype, not a production system.</p></div>
-  </div>
-  <div class="card"><h3>Key management notes</h3>
-    <p>Back up the private key offline and protect it with a passphrase or hardware store in real use. Distribute public keys through a verified channel and compare fingerprints (shown on the Keys tab). Losing the private key means encrypted packages cannot be recovered.</p></div>
-</section>
 <section id="backend" class="pane" hidden>
   <div class="card">
     <span class="badge">PROJECT BACKEND WORKFLOW</span>
